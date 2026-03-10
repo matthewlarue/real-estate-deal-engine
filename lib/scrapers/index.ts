@@ -1,4 +1,5 @@
 import { Browser } from 'playwright';
+import { fetchListingsAPI, getAPIKeys } from '../api-provider';
 
 /**
  * Real Estate Listing Scraper
@@ -179,4 +180,34 @@ export async function scrapeAllListings(options: ScrapeOptions = {}): Promise<Li
   console.log(`[DealEngine] Found ${results.length} total listings`);
   
   return results;
+}
+
+// API-based scraper (bypasses anti-bot)
+export async function scrapeFromAPI(
+  options: ScrapeOptions & { provider?: 'rapidapi' | 'realtor' | 'scrape' } = {}
+): Promise<Listing[]> {
+  console.log('[DealEngine] Starting API-based scrape');
+  
+  const apiKeys = getAPIKeys();
+  const provider = options.provider || 'rapidapi';
+  
+  try {
+    const listings = await fetchListingsAPI(
+      provider,
+      {
+        minPrice: options.minPrice,
+        maxPrice: options.maxPrice,
+        minBeds: options.minBeds,
+        location: options.location,
+      },
+      apiKeys
+    );
+    
+    console.log(`[DealEngine] API scrape found ${listings.length} listings`);
+    return listings;
+  } catch (error) {
+    console.error('[DealEngine] API scrape error:', error);
+    // Fall back to scraping
+    return scrapeAllListings(options);
+  }
 }

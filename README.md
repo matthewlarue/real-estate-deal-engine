@@ -64,6 +64,10 @@ Score ≥ 7/10 = Hot Lead 🔥
 ZILLOW_API_KEY=
 REALTOR_API_KEY=
 
+# RapidAPI key (for US Real Estate Listings API)
+# Sign up at https://rapidapi.com/apimaker/api/us-real-estate-listings
+RAPIDAPI_KEY=
+
 # Notification webhook
 SLACK_WEBHOOK_URL=
 TELEGRAM_WEBHOOK_URL=
@@ -72,8 +76,14 @@ TELEGRAM_WEBHOOK_URL=
 ## Usage
 
 ```bash
-# Run scrape manually
-curl -X POST https://mission-control-phi-jade.vercel.app/api/deals/scrape
+# Set API keys
+export RAPIDAPI_KEY="your-rapidapi-key"
+
+# Run scrape with API (recommended - bypasses anti-bot)
+curl -X POST "https://mission-control-phi-jade.vercel.app/api/deals/scrape?provider=rapidapi"
+
+# Run scrape with web scraping (fallback)
+curl -X POST "https://mission-control-phi-jade.vercel.app/api/deals/scrape?provider=scrape"
 
 # View deals
 curl https://mission-control-phi-jade.vercel.app/api/deals
